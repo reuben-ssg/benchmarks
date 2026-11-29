@@ -72,6 +72,7 @@ If `results/history.csv` has no dataset for that release yet, it times the relea
 
 A second dataset on the same date goes in `results/<date>-2/`, and so on.
 A platform whose job fails is left out of the dataset, and the others are still published.
+hyperfine doesn't measure memory on Windows, so the Windows rows have no peak memory.
 
 Compare cases within one platform, and one platform across datasets.
 Times from different platforms are different machines, and none of them is comparable to the macOS laptop runs from before.
