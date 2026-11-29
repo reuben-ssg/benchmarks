@@ -1,0 +1,1821 @@
+{
+  "schema_version": 2,
+  "metadata": {
+    "hyperfine_version": "2.0.0",
+    "start_time": "2026-11-29T15:28:21Z",
+    "platform": {
+      "os": "Windows_NT",
+      "architecture": "x86_64"
+    }
+  },
+  "primary_metric": "time_wall_clock",
+  "results": [
+    {
+      "command": "D:/a/benchmarks/benchmarks/baseline-src/target/release/reuben.exe build --root D:/a/benchmarks/benchmarks/cases/reuben-bare-10000",
+      "name": "reuben baseline, bare",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 1.7214544,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.5625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.765625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.796875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.8164855000000002,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.8125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.171875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.640625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.9375841,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 5.125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.8750000000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.25,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.6778037000000001,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.671875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.9843750000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.6875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.7205756,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.84375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.9218750000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.921875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 4.803125,
+          "stddev": 0.21240806834958034,
+          "median": 4.8125,
+          "min": 4.5625,
+          "max": 5.125
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.859375,
+          "stddev": 0.24382010209886304,
+          "median": 2.796875,
+          "min": 2.640625,
+          "max": 3.25
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 1.94375,
+          "stddev": 0.15051993223490368,
+          "median": 1.9218750000000002,
+          "min": 1.765625,
+          "max": 2.171875
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 1.77478066,
+          "stddev": 0.10420012363391418,
+          "median": 1.7214544,
+          "min": 1.6778037000000001,
+          "max": 1.9375841
+        }
+      }
+    },
+    {
+      "command": "D:/a/benchmarks/benchmarks/reuben-src/target/release/reuben.exe build --root D:/a/benchmarks/benchmarks/cases/reuben-bare-10000",
+      "name": "reuben, bare",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 1.8704245,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.828125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.03125,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.796875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.6540678,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.546875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.75,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.796875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.7180691000000001,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.578125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.9843750000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.59375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.9371925,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.703125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.046875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.65625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.6801987999999999,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.546875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.6875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.859375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 4.640625,
+          "stddev": 0.12303137303143455,
+          "median": 4.578125,
+          "min": 4.546875,
+          "max": 4.828125
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.740625,
+          "stddev": 0.11081639516560715,
+          "median": 2.796875,
+          "min": 2.59375,
+          "max": 2.859375
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 1.9,
+          "stddev": 0.16850387143178644,
+          "median": 1.9843750000000002,
+          "min": 1.6875,
+          "max": 2.046875
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 1.7719905399999998,
+          "stddev": 0.12471963548508715,
+          "median": 1.7180691000000001,
+          "min": 1.6540678,
+          "max": 1.9371925
+        }
+      }
+    },
+    {
+      "command": "D:/a/benchmarks/benchmarks/reuben-src/target/release/reuben.exe build --root D:/a/benchmarks/benchmarks/cases/reuben-bare-noback-10000",
+      "name": "reuben, bare, footnote back-links off",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 1.6693398,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.765625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.859375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.7113945,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.515625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.546875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.96875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.8203708,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.765625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.15625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.609375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.8813650000000002,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.703125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.9531250000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.75,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.6493375000000001,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.359375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.7968750000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.5625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 4.59375,
+          "stddev": 0.1608692209529219,
+          "median": 4.625,
+          "min": 4.359375,
+          "max": 4.765625
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.75,
+          "stddev": 0.16937096397405313,
+          "median": 2.75,
+          "min": 2.5625,
+          "max": 2.96875
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 1.84375,
+          "stddev": 0.226966235098968,
+          "median": 1.7968750000000002,
+          "min": 1.546875,
+          "max": 2.15625
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 1.74636152,
+          "stddev": 0.10033943820182079,
+          "median": 1.7113945,
+          "min": 1.6493375000000001,
+          "max": 1.8813650000000002
+        }
+      }
+    },
+    {
+      "command": "D:/a/benchmarks/benchmarks/reuben-src/target/release/reuben.exe build --root D:/a/benchmarks/benchmarks/cases/reuben-bare-checks-10000",
+      "name": "reuben, bare + checks",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 2.5192024,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.359375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.375,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.984375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.5420026,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.5625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.8125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.6273298,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.34375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.234375,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.109375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.5289476,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.34375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.09375,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.25,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.5658901,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.1875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.109375,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.078125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 6.321875,
+          "stddev": 0.07622694323531543,
+          "median": 6.34375,
+          "min": 6.1875,
+          "max": 6.375
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 3.046875,
+          "stddev": 0.1620034480728728,
+          "median": 3.078125,
+          "min": 2.8125,
+          "max": 3.25
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 3.275,
+          "stddev": 0.19658957484439504,
+          "median": 3.234375,
+          "min": 3.09375,
+          "max": 3.5625
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.5566744999999997,
+          "stddev": 0.04320099134591703,
+          "median": 2.5420026,
+          "min": 2.5192024,
+          "max": 2.6273298
+        }
+      }
+    },
+    {
+      "command": "hugo --quiet --source D:/a/benchmarks/benchmarks/cases/hugo-bare-10000 --cacheDir D:/a/benchmarks/benchmarks/.hugocache",
+      "name": "hugo, bare, highlighting on",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 4.8527915,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 14.15625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 8.546875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.609375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 4.7153102,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 14.109375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 8.828125,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.28125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 4.825958,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 13.921875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 8.796875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 4.6510064,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 14.21875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 8.953125,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.265625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 4.6493036,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 13.84375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 8.765625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.078125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 14.05,
+          "stddev": 0.15987971552858105,
+          "median": 14.109375,
+          "min": 13.84375,
+          "max": 14.21875
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 5.271875,
+          "stddev": 0.20805319707348888,
+          "median": 5.265625,
+          "min": 5.078125,
+          "max": 5.609375
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 8.778125,
+          "stddev": 0.14757148691396993,
+          "median": 8.796875,
+          "min": 8.546875,
+          "max": 8.953125
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 4.7388739399999995,
+          "stddev": 0.09599432824207914,
+          "median": 4.7153102,
+          "min": 4.6493036,
+          "max": 4.8527915
+        }
+      }
+    },
+    {
+      "command": "hugo --quiet --source D:/a/benchmarks/benchmarks/cases/hugo-nohl-10000 --cacheDir D:/a/benchmarks/benchmarks/.hugocache",
+      "name": "hugo, bare, highlighting off",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 3.5069156,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 9.28125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 4.5625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.71875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.5947577,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 9.328125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 4.5625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.765625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.6089566,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 8.875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 4.25,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.5718819,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 9.109375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 4.671875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.4375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.4388361,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 8.828125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 4.515625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.3125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 9.084375,
+          "stddev": 0.22819990208696408,
+          "median": 9.109375,
+          "min": 8.828125,
+          "max": 9.328125
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 4.571875,
+          "stddev": 0.1918760179126094,
+          "median": 4.625,
+          "min": 4.3125,
+          "max": 4.765625
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 4.5125,
+          "stddev": 0.15757252794348386,
+          "median": 4.5625,
+          "min": 4.25,
+          "max": 4.671875
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 3.5442695800000004,
+          "stddev": 0.0707238283044477,
+          "median": 3.5718819,
+          "min": 3.4388361,
+          "max": 3.6089566
+        }
+      }
+    },
+    {
+      "command": "zola --root D:/a/benchmarks/benchmarks/cases/zola-bare-10000 build",
+      "name": "zola, bare, highlighting on",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 3.2447966,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.25,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.78125,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.46875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.2605051,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.171875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.59375,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.5781250000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.3930193,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.21875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.6875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.53125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.5568709,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.390625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.90625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.484375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.5184748,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 6.546875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.9375,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.6093750000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 6.315625,
+          "stddev": 0.15285371376744497,
+          "median": 6.25,
+          "min": 6.171875,
+          "max": 6.546875
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 3.534375,
+          "stddev": 0.059907154727127765,
+          "median": 3.53125,
+          "min": 3.46875,
+          "max": 3.6093750000000004
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.78125,
+          "stddev": 0.14490028899212037,
+          "median": 2.78125,
+          "min": 2.59375,
+          "max": 2.9375
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 3.3947333400000006,
+          "stddev": 0.14326698994720657,
+          "median": 3.3930193,
+          "min": 3.2447966,
+          "max": 3.5568709
+        }
+      }
+    },
+    {
+      "command": "zola --root D:/a/benchmarks/benchmarks/cases/zola-nohl-10000 build",
+      "name": "zola, bare, highlighting off",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 2.0619812,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 3.71875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.015625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.703125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.0178056,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 3.984375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.296875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.6875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 1.9973429,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 3.78125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.03125,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.75,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.1319531,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.25,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 1.25,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.0,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.2561287,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 4.140625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 0.84375,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.296875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 3.975,
+          "stddev": 0.2271275281917628,
+          "median": 3.984375,
+          "min": 3.71875,
+          "max": 4.25
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.8875,
+          "stddev": 0.2613161549014909,
+          "median": 2.75,
+          "min": 2.6875,
+          "max": 3.296875
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 1.0875,
+          "stddev": 0.18573386958899013,
+          "median": 1.03125,
+          "min": 0.84375,
+          "max": 1.296875
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.0930423,
+          "stddev": 0.10475561123641544,
+          "median": 2.0619812,
+          "min": 1.9973429,
+          "max": 2.2561287
+        }
+      }
+    },
+    {
+      "command": "node D:/a/benchmarks/benchmarks/tools/node/node_modules/@11ty/eleventy/cmd.cjs --quiet --config=D:/a/benchmarks/benchmarks/cases/eleventy-bare-10000/eleventy.config.mjs --input=D:/a/benchmarks/benchmarks/cases/eleventy-bare-10000/content --output=D:/a/benchmarks/benchmarks/cases/eleventy-bare-10000/_site",
+      "name": "eleventy, bare",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 7.6949492,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 9.234375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 6.71875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.515625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 7.8373175,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 10.046875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 7.812500000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.234375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 8.0247905,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 9.734375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 7.140625000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.59375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 7.656687,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 9.296875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 6.953125,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.34375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 7.6670145000000005,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 9.3125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 6.765625,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 2.546875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 9.525,
+          "stddev": 0.3527929855099163,
+          "median": 9.3125,
+          "min": 9.234375,
+          "max": 10.046875
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 2.446875,
+          "stddev": 0.1517315423288777,
+          "median": 2.515625,
+          "min": 2.234375,
+          "max": 2.59375
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 7.078125,
+          "stddev": 0.443182956365089,
+          "median": 6.953125,
+          "min": 6.71875,
+          "max": 7.812500000000001
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 7.77615174,
+          "stddev": 0.15679532592782536,
+          "median": 7.6949492,
+          "min": 7.656687,
+          "max": 8.0247905
+        }
+      }
+    },
+    {
+      "command": "node D:/a/benchmarks/benchmarks/tools/node/node_modules/astro/bin/astro.mjs build --root D:/a/benchmarks/benchmarks/cases/astro-bare-10000",
+      "name": "astro, bare, highlighting off",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 9.2040456,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 11.312500000000002,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 7.671875000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.6406250000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 9.315821,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 11.250000000000002,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 7.390625000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.8593750000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 9.4595683,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 11.890625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 8.25,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.6406250000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 9.3422089,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 11.375000000000002,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 7.562500000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.8125000000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 9.3791782,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 11.437500000000002,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 7.687500000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.7500000000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 11.453125,
+          "stddev": 0.25435657181405713,
+          "median": 11.375000000000002,
+          "min": 11.250000000000002,
+          "max": 11.890625
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 3.7406250000000005,
+          "stddev": 0.09919106405064923,
+          "median": 3.7500000000000004,
+          "min": 3.6406250000000004,
+          "max": 3.8593750000000004
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 7.7125,
+          "stddev": 0.322988063343678,
+          "median": 7.671875000000001,
+          "min": 7.390625000000001,
+          "max": 8.25
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 9.3401644,
+          "stddev": 0.0934136991330769,
+          "median": 9.3422089,
+          "min": 9.2040456,
+          "max": 9.4595683
+        }
+      }
+    },
+    {
+      "command": "node D:/a/benchmarks/benchmarks/tools/node/node_modules/astro/bin/astro.mjs build --root D:/a/benchmarks/benchmarks/cases/starlight-bare-10000",
+      "name": "starlight, defaults",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 43.3329472,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 66.65625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 55.578125,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 11.078125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 44.3541691,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 67.453125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 55.875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 11.578125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 45.1369491,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 68.4375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 57.78125000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 10.65625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 44.3746572,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 67.921875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 57.26562500000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 10.65625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 44.248079,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 66.84375,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 55.75,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 11.09375,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 67.4625,
+          "stddev": 0.7407139978173087,
+          "median": 67.453125,
+          "min": 66.65625,
+          "max": 68.4375
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 11.0125,
+          "stddev": 0.3823179203065166,
+          "median": 11.078125,
+          "min": 10.65625,
+          "max": 11.578125
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 56.45,
+          "stddev": 1.002280115380679,
+          "median": 55.875,
+          "min": 55.578125,
+          "max": 57.78125000000001
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 44.28936032,
+          "stddev": 0.6415435837053072,
+          "median": 44.3541691,
+          "min": 43.3329472,
+          "max": 45.1369491
+        }
+      }
+    },
+    {
+      "command": "ruby D:/a/_temp/rubyinstaller-3.3.6-2-x64/lib/ruby/gems/3.3.0/gems/jekyll-4.4.1/exe/jekyll build --quiet --disable-disk-cache --source D:/a/benchmarks/benchmarks/cases/jekyll-bare-10000 --destination D:/a/benchmarks/benchmarks/cases/jekyll-bare-10000/_site",
+      "name": "jekyll, bare, highlighting off",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 20.0917516,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 19.765625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 15.343750000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.421875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 19.6516811,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 19.265625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 15.218750000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.046875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 19.5433613,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 19.062500000000004,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 15.187500000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.8750000000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 19.6361824,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 19.203125,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 14.812500000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 4.390625,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 18.8551057,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 18.468750000000004,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 14.546875000000002,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 3.9218750000000004,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 19.153125,
+          "stddev": 0.46553585556055577,
+          "median": 19.203125,
+          "min": 18.468750000000004,
+          "max": 19.765625
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 4.13125,
+          "stddev": 0.2590170723137761,
+          "median": 4.046875,
+          "min": 3.8750000000000004,
+          "max": 4.421875
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 15.021875000000003,
+          "stddev": 0.3313826385388951,
+          "median": 15.187500000000002,
+          "min": 14.546875000000002,
+          "max": 15.343750000000002
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 19.55561642,
+          "stddev": 0.44554059520756,
+          "median": 19.6361824,
+          "min": 18.8551057,
+          "max": 20.0917516
+        }
+      }
+    },
+    {
+      "command": "mdbook build --dest-dir D:/a/benchmarks/benchmarks/cases/mdbook-bare-10000/book D:/a/benchmarks/benchmarks/cases/mdbook-bare-10000",
+      "name": "mdbook, bare",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 160.9765831,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 160.25,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 154.546875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.703125,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 168.8871266,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 168.265625,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 162.046875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 6.21875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 181.2422147,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 180.296875,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 174.046875,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 6.25,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 125.4737621,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 124.89062500000001,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 119.59375000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.296875,
+            "unit": "second"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 131.419636,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 130.5,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 125.25000000000001,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 5.25,
+            "unit": "second"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "time_cpu": {
+          "unit": "second",
+          "count": 5,
+          "mean": 152.840625,
+          "stddev": 24.119396511644673,
+          "median": 160.25,
+          "min": 124.89062500000001,
+          "max": 180.296875
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 5,
+          "mean": 5.74375,
+          "stddev": 0.4814173816061277,
+          "median": 5.703125,
+          "min": 5.25,
+          "max": 6.25
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 5,
+          "mean": 147.096875,
+          "stddev": 23.659117333658333,
+          "median": 154.546875,
+          "min": 119.59375000000001,
+          "max": 174.046875
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 5,
+          "mean": 153.5998645,
+          "stddev": 24.162243567830266,
+          "median": 160.9765831,
+          "min": 125.4737621,
+          "max": 181.2422147
+        }
+      }
+    }
+  ]
+}

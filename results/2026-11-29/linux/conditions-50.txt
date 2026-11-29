@@ -1,0 +1,2 @@
+quiet: check skipped (QUIET=0)
+ 15:16:12 up 7 min,  0 user,  load average: 2.28, 2.50, 1.30

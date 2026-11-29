@@ -1,0 +1,52 @@
+Benchmark 1: reuben baseline, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     21.2 ms  ±     0.7 ms      20.0 ms  …    22.3 ms
+ 
+Benchmark 2: reuben, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     22.6 ms  ±     3.8 ms      20.5 ms  …    36.2 ms            +6.5%
+ 
+Benchmark 3: reuben, bare, footnote back-links off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     23.8 ms  ±     6.7 ms      21.2 ms  …    47.9 ms           +12.4%
+ 
+Benchmark 4: reuben, bare + checks (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     26.4 ms  ±     0.8 ms      25.3 ms  …    28.4 ms           +24.6%
+ 
+Benchmark 5: hugo, bare, highlighting on (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     94.9 ms  ±     8.2 ms      88.5 ms  …   118.3 ms          +347.7%  (4.5x slower)
+ 
+Benchmark 6: hugo, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     82.9 ms  ±     1.9 ms      79.5 ms  …    86.1 ms          +291.0%  (3.9x slower)
+ 
+Benchmark 7: zola, bare, highlighting on (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     91.4 ms  ±     6.6 ms      82.0 ms  …   106.6 ms          +331.1%  (4.3x slower)
+ 
+Benchmark 8: zola, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     30.1 ms  ±     8.6 ms      27.1 ms  …    61.3 ms           +42.0%  (1.4x slower)
+ 
+Benchmark 9: eleventy, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    356.8 ms  ±    10.4 ms     344.7 ms  …   374.9 ms         +1582.4%  (16.8x slower)
+ 
+Benchmark 10: astro, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time   1494.4 ms  ±    53.0 ms    1415.3 ms  …  1583.8 ms         +6946.1%  (70.5x slower)
+ 
+Benchmark 11: starlight, defaults (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time   2575.9 ms  ±    51.6 ms    2498.0 ms  …  2678.9 ms        +12045.4%  (121.5x slower)
+ 
+Benchmark 12: jekyll, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    957.1 ms  ±    12.4 ms     941.1 ms  …   985.3 ms         +4412.7%  (45.1x slower)
+ 
+Benchmark 13: mdbook, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     41.3 ms  ±     6.6 ms      38.2 ms  …    65.2 ms           +94.8%  (1.9x slower)
+ 
