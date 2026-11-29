@@ -112,7 +112,6 @@ The `profile-<run id>` artifact holds the full reports and a flame graph (`.svg`
 
 `results/history.csv` collects every dataset the `bench` workflow publishes; see "Published datasets" above.
 
-`results/2026-11-29/` is Reuben 0.5.0 against 0.4.0 and every other tool, run in a Linux cloud container, so its times aren't comparable with the macOS runs below.
 `results/2026-11-21/` is the Reuben lean branch, the work planned for 0.2.0, against Hugo and Zola.
 `results/2026-11-20/` is the first run made with these scripts: the lean spike against Hugo and Zola.
 `results/2026-11-19/` holds the runs before this repository existed:
