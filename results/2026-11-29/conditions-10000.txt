@@ -1,0 +1,2 @@
+quiet: load 1.26
+ 08:38:18 up  1:09,  0 user,  load average: 1.00, 1.03, 1.36
