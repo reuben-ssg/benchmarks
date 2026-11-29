@@ -1,0 +1,136 @@
+// Publishes one bench workflow run as a dataset: results/<date>/<platform>/ for each platform,
+// a README for the run, and its rows appended to results/history.csv.
+//
+// Usage:
+//   node scripts/publish.mjs <artifacts-dir> --date YYYY-MM-DD --trigger <release|manual> --run-url <url>
+//                            --reuben-ref <ref> [--baseline-ref <ref>]
+//     <artifacts-dir> holds one bench-<platform>-<run id> folder per platform, as actions/download-artifact writes them.
+//     A platform whose run didn't finish (no rows.csv) is left out. Prints the dataset folder.
+//   node scripts/publish.mjs --has-ref <ref>
+//     Exits 0 if results/history.csv already has a dataset for that Reuben ref, 1 if not.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.join(import.meta.dirname, '..');
+const RESULTS = path.join(ROOT, 'results');
+const HISTORY = path.join(RESULTS, 'history.csv');
+const COLUMNS = [
+  'dataset', 'date', 'trigger', 'platform', 'machine', 'runner', 'reuben_ref', 'reuben', 'reuben_commit',
+  'baseline_ref', 'baseline', 'size', 'case', 'runs', 'median_ms', 'min_ms', 'mean_ms', 'stddev_ms', 'cpu_ms',
+  'peak_rss_mib', 'output_bytes',
+];
+
+const args = process.argv.slice(2);
+const opt = (name) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] ?? '' : '';
+};
+
+// A small CSV reader: quoted fields may hold commas and doubled quotes, never newlines.
+const parseLine = (line) => {
+  const out = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out;
+};
+const readCsv = (file) => {
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean);
+  const head = parseLine(lines[0]);
+  return lines.slice(1).map((l) => Object.fromEntries(parseLine(l).map((v, i) => [head[i], v])));
+};
+const q = (v) => (/[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''));
+
+if (args[0] === '--has-ref') {
+  const ref = args[1];
+  const found = fs.existsSync(HISTORY) && readCsv(HISTORY).some((r) => r.reuben_ref === ref);
+  process.exit(found ? 0 : 1);
+}
+
+const src = args[0];
+const date = opt('date');
+if (!src || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+  console.error('usage: publish.mjs <artifacts-dir> --date YYYY-MM-DD --trigger <t> --run-url <url> --reuben-ref <ref> [--baseline-ref <ref>]');
+  process.exit(2);
+}
+
+const versions = (dir) => {
+  const v = {};
+  for (const line of fs.readFileSync(path.join(dir, 'versions.txt'), 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^([a-z_]+): (.*)$/);
+    if (m) v[m[1]] = m[2].trim();
+  }
+  return v;
+};
+
+const platforms = fs.readdirSync(src)
+  .map((d) => ({ dir: path.join(src, d), name: d.match(/^bench-(.+)-\d+$/)?.[1] }))
+  .filter((p) => p.name && fs.existsSync(path.join(p.dir, 'rows.csv')))
+  .sort((a, b) => a.name.localeCompare(b.name));
+if (!platforms.length) {
+  console.error(`no finished platform runs in ${src}`);
+  process.exit(1);
+}
+
+// One folder per run: the date, or the date and a counter when that date already has one.
+let dataset = date;
+for (let i = 2; fs.existsSync(path.join(RESULTS, dataset)); i++) dataset = `${date}-${i}`;
+const out = path.join(RESULTS, dataset);
+
+const rows = [];
+const summaries = [];
+for (const p of platforms) {
+  const dest = path.join(out, p.name);
+  fs.mkdirSync(dest, { recursive: true });
+  for (const f of fs.readdirSync(p.dir)) fs.copyFileSync(path.join(p.dir, f), path.join(dest, f));
+  const v = versions(dest);
+  for (const r of readCsv(path.join(dest, 'rows.csv'))) {
+    rows.push({
+      dataset, date, trigger: opt('trigger'), platform: p.name, machine: v.machine ?? '', runner: v.runner ?? '',
+      reuben_ref: opt('reuben-ref'), reuben: v.reuben ?? '', reuben_commit: v.reuben_commit ?? '',
+      baseline_ref: opt('baseline-ref'), baseline: v.baseline ?? '', ...r,
+    });
+  }
+  // The largest size's table, for the README.
+  const table = fs.readFileSync(path.join(dest, 'table.md'), 'utf8').trim().split(/\n(?=## )/);
+  summaries.push({ name: p.name, v, largest: table[table.length - 1] });
+}
+
+const v0 = summaries[0].v;
+const readme = [
+  `# ${dataset}: ${v0.reuben ?? 'Reuben'}${v0.baseline ? ` against ${v0.baseline}` : ''}`,
+  '',
+  `Published by the \`bench\` workflow (${opt('trigger') || 'manual'} run): ${opt('run-url')}`,
+  '',
+  `- \`reuben\` is \`${opt('reuben-ref')}\`${v0.reuben_commit ? ` at \`${v0.reuben_commit.slice(0, 7)}\`` : ''}${v0.reuben ? `, which reports \`${v0.reuben}\`` : ''}.`,
+  ...(opt('baseline-ref')
+    ? [`- \`reuben baseline\` is \`${opt('baseline-ref')}\`${v0.baseline_commit ? ` at \`${v0.baseline_commit.slice(0, 7)}\`` : ''}${v0.baseline ? `, which reports \`${v0.baseline}\`` : ''}. It builds the same case folder, so the table shows no output bytes for it.`]
+    : []),
+  '- Every other tool is at the version the workflow pins; each platform\'s `versions.txt` lists them.',
+  '',
+  'Each platform ran every case interleaved in one hyperfine run per size, on a shared GitHub-hosted runner.',
+  'Compare cases within a platform, and the same platform across datasets; times from different platforms are different machines.',
+  'Every row is also in `../history.csv`.',
+  '',
+  '| Platform | Machine | Runner |',
+  '| --- | --- | --- |',
+  ...summaries.map((s) => `| [${s.name}](${s.name}/table.md) | ${s.v.machine ?? ''} | ${s.v.runner ?? ''} |`),
+  '',
+  ...summaries.flatMap((s) => [s.largest.replace(/^## /, `## ${s.name}, `), '']),
+].join('\n');
+fs.writeFileSync(path.join(out, 'README.md'), readme);
+
+const fresh = !fs.existsSync(HISTORY);
+const lines = rows.map((r) => COLUMNS.map((c) => q(r[c])).join(','));
+fs.appendFileSync(HISTORY, (fresh ? COLUMNS.join(',') + '\n' : '') + lines.join('\n') + '\n');
+console.log(path.relative(ROOT, out));

@@ -7,12 +7,15 @@
 # REQUIRE_TOOLS=1 (CI) turns a missing one into an error, listing every missing tool at once.
 #
 # Usage: REUBEN=/path/to/reuben [BASELINE=/path/to/older/reuben] [HASH_CASE=1] [QUIET=0] scripts/run.sh [sizes...]
-# Results: results/latest/<size>.{json,txt}, conditions-<size>.txt and table.md.
+# REUBEN_COMMIT and BASELINE_COMMIT, if set, are written to versions.txt.
+# Results: results/latest/<size>.{json,txt}, conditions-<size>.txt, table.md and rows.csv.
 set -euo pipefail
 B=$(cd "$(dirname "$0")/.." && pwd)
 cd "$B"
 . scripts/tools.sh
 : "${REUBEN:?set REUBEN to the reuben binary to measure}"
+REUBEN=$(native "$REUBEN")
+[ -n "${BASELINE:-}" ] && BASELINE=$(native "$BASELINE")
 if [ "${REQUIRE_TOOLS:-0}" = 1 ]; then
   missing=0
   for t in eleventy astro starlight jekyll mdbook; do
@@ -54,20 +57,26 @@ quiet() {
   echo "date: $(date -u +%Y-%m-%dT%H:%MZ)"
   if [ "$(uname -s)" = Darwin ]; then
     echo "machine: $(sysctl -n machdep.cpu.brand_string), $(($(sysctl -n hw.memsize) / 1073741824)) GiB, macOS $(sw_vers -productVersion)"
+  elif [ "$IS_WINDOWS" = 1 ]; then
+    echo "machine: $(powershell -NoProfile -Command '(Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim()' | tr -d '\r'), $(nproc) cores, $(awk '/^MemTotal/ {printf "%d", $2 / 1048576 + 0.5}' /proc/meminfo) GiB, $(powershell -NoProfile -Command '(Get-CimInstance Win32_OperatingSystem).Caption' | tr -d '\r')"
   else
     echo "machine: $(awk -F': ' '/^model name/ {print $2; exit}' /proc/cpuinfo), $(nproc) cores, $(awk '/^MemTotal/ {printf "%d", $2 / 1048576 + 0.5}' /proc/meminfo) GiB, $(. /etc/os-release && echo "$PRETTY_NAME")"
   fi
-  [ "${GITHUB_ACTIONS:-}" = true ] && echo "runner: github-actions"
+  echo "arch: $(uname -m)"
+  # The runner image changes under a fixed label, so record which one ran.
+  [ "${GITHUB_ACTIONS:-}" = true ] && echo "runner: github-actions, ${RUNNER_OS:-} ${RUNNER_ARCH:-}, image ${ImageOS:-unknown} ${ImageVersion:-unknown}"
   echo "reuben: $("$REUBEN" --version)"
+  [ -n "${REUBEN_COMMIT:-}" ] && echo "reuben_commit: $REUBEN_COMMIT"
   [ -n "${BASELINE:-}" ] && echo "baseline: $("$BASELINE" --version)"
+  [ -n "${BASELINE_COMMIT:-}" ] && echo "baseline_commit: $BASELINE_COMMIT"
   echo "hugo: $(hugo version)"
   echo "zola: $(zola --version)"
   echo "hyperfine: $(hyperfine --version)"
   echo "node: $(node --version)"
-  have_eleventy && echo "eleventy: $("$NODE_TOOLS/.bin/eleventy" --version)"
-  have_astro && echo "astro: $("$NODE_TOOLS/.bin/astro" --version)"
+  have_eleventy && echo "eleventy: $(node "$ELEVENTY" --version)"
+  have_astro && echo "astro: $(node "$ASTRO" --version)"
   have_starlight && echo "starlight: $(node -p 'require(process.argv[1]).version' "$NODE_TOOLS/@astrojs/starlight/package.json")"
-  have_jekyll && echo "jekyll: $(jekyll --version)"
+  have_jekyll && echo "jekyll: $(ruby "$JEKYLL" --version)"
   have_mdbook && echo "mdbook: $(mdbook --version)"
 } > "$OUT/versions.txt"
 
@@ -98,13 +107,13 @@ for N in ${*:-10 50 1000 10000}; do
     for o in $outs; do prep="$prep $c/$dir/$o"; done
   }
   tool_case have_eleventy eleventy "eleventy-bare-$N" _site \
-    -n "eleventy, bare" "$NODE_TOOLS/.bin/eleventy --quiet --config=$c/eleventy-bare-$N/eleventy.config.mjs --input=$c/eleventy-bare-$N/content --output=$c/eleventy-bare-$N/_site"
+    -n "eleventy, bare" "node $ELEVENTY --quiet --config=$c/eleventy-bare-$N/eleventy.config.mjs --input=$c/eleventy-bare-$N/content --output=$c/eleventy-bare-$N/_site"
   tool_case have_astro astro "astro-bare-$N" "dist .astro node_modules/.astro" \
-    -n "astro, bare, highlighting off" "$NODE_TOOLS/.bin/astro build --root $c/astro-bare-$N"
+    -n "astro, bare, highlighting off" "node $ASTRO build --root $c/astro-bare-$N"
   tool_case have_starlight starlight "starlight-bare-$N" "dist .astro node_modules/.astro" \
-    -n "starlight, defaults" "$NODE_TOOLS/.bin/astro build --root $c/starlight-bare-$N"
+    -n "starlight, defaults" "node $ASTRO build --root $c/starlight-bare-$N"
   tool_case have_jekyll jekyll "jekyll-bare-$N" _site \
-    -n "jekyll, bare, highlighting off" "jekyll build --quiet --disable-disk-cache --source $c/jekyll-bare-$N --destination $c/jekyll-bare-$N/_site"
+    -n "jekyll, bare, highlighting off" "ruby $JEKYLL build --quiet --disable-disk-cache --source $c/jekyll-bare-$N --destination $c/jekyll-bare-$N/_site"
   tool_case have_mdbook mdbook "mdbook-bare-$N" book \
     -n "mdbook, bare" "mdbook build --dest-dir $c/mdbook-bare-$N/book $c/mdbook-bare-$N"
   if [ "${HASH_CASE:-0}" = 1 ]; then
@@ -115,7 +124,7 @@ for N in ${*:-10 50 1000 10000}; do
   hyperfine -N --warmup 2 --runs "$runs" --export-json "$OUT/$N.json" \
     --prepare "$prep" \
     "${cmds[@]}" > "$OUT/$N.txt" 2>&1
-  uptime >> "$OUT/conditions-$N.txt"
+  uptime >> "$OUT/conditions-$N.txt" 2> /dev/null || true # Git Bash on Windows has no uptime
   # Each timed run deletes every case's output first, so build each case once more for the byte counts.
   for ((i = 2; i < ${#cmds[@]}; i += 3)); do
     eval "${cmds[$i]}" > /dev/null 2>&1 || true
@@ -123,4 +132,7 @@ for N in ${*:-10 50 1000 10000}; do
 done
 
 node scripts/summarize.mjs "$OUT" > "$OUT/table.md"
+# The same numbers as one CSV row per case and size, which scripts/publish.mjs adds to results/history.csv.
+# Written now, while every case's output folder is still there to count its bytes.
+node scripts/summarize.mjs "$OUT" --csv > "$OUT/rows.csv"
 cat "$OUT/table.md"

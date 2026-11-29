@@ -35,15 +35,18 @@ The output folder is deleted before every run, so every build is a fresh one.
 ## Running it
 
 You need Node, hyperfine, Hugo, Zola and a Reuben binary.
+`scripts/install-tools.sh <dir>` downloads the pinned hyperfine, Hugo, Zola and mdBook into `<dir>`, on Linux (x86-64), macOS (Apple silicon) and Windows.
 Eleventy, Astro, Starlight, Jekyll and mdBook are optional: `scripts/setup.sh` and `scripts/run.sh` skip any that isn't installed and say so, so a run with only Hugo and Zola still works.
 Set `REQUIRE_TOOLS=1` to make a missing tool an error instead, as the workflow does.
 
 The Node tools (Eleventy, Astro and Starlight) share one install at the exact versions in `tools/node/package.json`.
 Run `npm ci` in `tools/node` once, and every case links to that `node_modules`, so no install ever runs inside a timed command.
-Jekyll is found on your `PATH`, from the pinned `tools/ruby/Gemfile` (`bundle install` in `tools/ruby`), and runs without Bundler so Bundler's start-up isn't timed.
+They run as `node <entry script>`, which is what `node_modules/.bin` does on macOS and Linux, and which also works on Windows.
+Jekyll comes from the pinned `tools/ruby/Gemfile` (`bundle install` in `tools/ruby`), through the `ruby` on your `PATH`, and runs as `ruby <its executable>`, without Bundler, so Bundler's start-up isn't timed.
 mdBook is found on your `PATH` too.
 The tool versions are written to `results/latest/versions.txt`.
 On macOS the scripts read the load average and power source to wait for a quiet machine; on Linux they check only the load, and `QUIET=0` skips the wait.
+On Windows the scripts run in Git Bash; every path handed to a tool is written `D:/...`, and each Node case links to the shared install with a directory junction.
 
 ```sh
 scripts/setup.sh                      # generates sets/ and cases/ for 10, 50, 1,000 and 10,000 pages
@@ -52,23 +55,43 @@ REUBEN=$(command -v reuben) scripts/run.sh
 
 `scripts/run.sh 1000` runs one size.
 Set `BASELINE` to a second Reuben binary to time it alongside, for before-and-after comparisons.
-Each run writes `results/latest/`, including the tool versions and machine load; copy it into `results/<date>/` to keep it.
+Each run writes `results/latest/`, including the tool versions and machine load, `table.md`, and `rows.csv` (the same numbers, one row per case and size); copy it into `results/<date>/` to keep it.
 
 ## Running on GitHub Actions
 
-The `bench` workflow runs the benchmarks on an `ubuntu-24.04` runner, so a run doesn't need your laptop.
+The `bench` workflow runs the benchmarks on GitHub-hosted runners: `ubuntu-24.04` (x86-64), `macos-15` (Apple silicon) and `windows-2025` (x86-64), one job each, so a run doesn't need your laptop.
+
+### Published datasets
+
+Every 6 hours the workflow checks for a new Reuben release.
+If `results/history.csv` has no dataset for that release yet, it times the release against the one before it, at 10, 50, 1,000 and 10,000 pages on all three platforms, and commits the results to `main`:
+
+- `results/<date>/<platform>/` holds each platform's hyperfine output, `table.md`, `rows.csv`, `versions.txt` and `conditions-*.txt`.
+- `results/<date>/README.md` names the refs, the commits, each runner image, and the 10,000-page table for each platform.
+- `results/history.csv` gets one row per dataset, platform, size and case, so the whole series loads into a spreadsheet or a notebook in one go.
+
+A second dataset on the same date goes in `results/<date>-2/`, and so on.
+A platform whose job fails is left out of the dataset, and the others are still published.
+hyperfine doesn't measure memory on Windows, so the Windows rows have no peak memory.
+
+Compare cases within one platform, and one platform across datasets.
+Times from different platforms are different machines, and none of them is comparable to the macOS laptop runs from before.
+Shared runners are also noisier than a quiet laptop, and the hardware behind a label can change, which is why each `versions.txt` records the runner image.
+
+### Running it by hand
+
 Start it from the Actions tab, or with the GitHub CLI:
 
 ```sh
-gh workflow run bench.yml -f reuben_ref=my-branch -f baseline_ref=main
+gh workflow run bench.yml -f reuben_ref=my-branch -f baseline_ref=main -f platforms=linux
 ```
 
-The inputs are `reuben_ref` (default `main`), `baseline_ref` (default none), `sizes` (default `"1000 10000"`), and `hash_case` (time Reuben with asset hashing on).
-The results land in the run's summary, and `results/latest` is uploaded as the `bench-<run id>` artifact.
+The inputs are `reuben_ref` (default `main`), `baseline_ref` (default none), `sizes` (default `"10 50 1000 10000"`), `platforms` (default `"linux macos windows"`), `hash_case` (time Reuben with asset hashing on), and `publish`.
+Each platform's summary shows its tables, and its `results/latest` is uploaded as the `bench-<platform>-<run id>` artifact.
+With `publish` ticked, a run started from `main` also commits its results as a dataset, as above; from any other branch, `publish` is ignored.
 
-Shared runners are noisier than a quiet laptop, and they are a different machine, so their absolute numbers aren't comparable to the published macOS results.
-What CI runs are good for is the interleaved before-and-after comparison: set `baseline_ref`, and both builds are timed in the same hyperfine run on the same runner.
-Changes to `scripts/` or the workflow also run a size-50 smoke test on pull requests.
+What one-off runs are good for is the interleaved before-and-after comparison: set `baseline_ref`, and both builds are timed in the same hyperfine run on the same runner.
+Changes to `scripts/`, `tools/` or the workflow also run a size-50 smoke test on all three platforms on pull requests.
 
 ## Profiling on GitHub Actions
 
@@ -86,6 +109,8 @@ The summary shows the counters, the top self-time symbols, and the syscall count
 The `profile-<run id>` artifact holds the full reports and a flame graph (`.svg`) per tool.
 
 ## Results
+
+`results/history.csv` collects every dataset the `bench` workflow publishes; see "Published datasets" above.
 
 `results/2026-11-21/` is the Reuben lean branch, the work planned for 0.2.0, against Hugo and Zola.
 `results/2026-11-20/` is the first run made with these scripts: the lean spike against Hugo and Zola.

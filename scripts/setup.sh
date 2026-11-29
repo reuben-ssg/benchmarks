@@ -50,7 +50,12 @@ zola_case() { # name set highlight(on|off)
 node_link() { # case dir: point it at the shared install
   # Starlight fails to build (Vite leaves its modules external) unless the project has a package.json that lists it.
   cp tools/node/package.json "$1/package.json"
-  ln -s "$NODE_TOOLS" "$1/node_modules"
+  if [ "$IS_WINDOWS" = 1 ]; then
+    # Git Bash's ln -s copies the whole folder; a directory junction needs no admin rights and acts like a symlink.
+    cmd //c mklink //J "$(cygpath -w "$1/node_modules")" "$(cygpath -w "$NODE_TOOLS")" > /dev/null
+  else
+    ln -s "$NODE_TOOLS" "$1/node_modules"
+  fi
 }
 
 eleventy_case() { # name set

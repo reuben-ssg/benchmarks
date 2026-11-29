@@ -1,6 +1,14 @@
 name: bench
 
+# Three ways in:
+# - schedule: every 6 hours, checks for a new Reuben release. If results/history.csv has no dataset for it yet,
+#   it times that release against the one before it on Linux, macOS and Windows and publishes the results to main.
+# - workflow_dispatch: any ref, any platforms; publishes only when `publish` is ticked and it runs from main.
+# - pull_request: a size-50 smoke test on all three platforms when the scripts or the workflow change.
+
 on:
+  schedule:
+    - cron: "23 */6 * * *"
   workflow_dispatch:
     inputs:
       reuben_ref:
@@ -11,9 +19,16 @@ on:
         default: ""
       sizes:
         description: Page counts, space-separated
-        default: "1000 10000"
+        default: "10 50 1000 10000"
+      platforms:
+        description: Platforms, space-separated (linux, macos, windows)
+        default: "linux macos windows"
       hash_case:
         description: Also time Reuben with asset hashing on
+        type: boolean
+        default: false
+      publish:
+        description: Commit the results to main as a dataset (main only)
         type: boolean
         default: false
   pull_request:
@@ -26,20 +41,109 @@ permissions:
   contents: read
 
 concurrency:
-  group: bench
+  # Published runs queue behind each other so their commits never race; pull requests get their own group.
+  group: bench-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
-env:
-  SIZES: ${{ github.event_name == 'workflow_dispatch' && inputs.sizes || '50' }}
-  REUBEN_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.reuben_ref || 'main' }}
-  BASELINE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_ref || '' }}
-  HASH_CASE: ${{ github.event_name == 'workflow_dispatch' && inputs.hash_case && '1' || '0' }}
-
 jobs:
-  bench:
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      reuben_ref: ${{ steps.plan.outputs.reuben_ref }}
+      baseline_ref: ${{ steps.plan.outputs.baseline_ref }}
+      sizes: ${{ steps.plan.outputs.sizes }}
+      hash_case: ${{ steps.plan.outputs.hash_case }}
+      publish: ${{ steps.plan.outputs.publish }}
+      trigger: ${{ steps.plan.outputs.trigger }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Decide what to run
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          IN_REUBEN_REF: ${{ inputs.reuben_ref }}
+          IN_BASELINE_REF: ${{ inputs.baseline_ref }}
+          IN_SIZES: ${{ inputs.sizes }}
+          IN_PLATFORMS: ${{ inputs.platforms }}
+          IN_HASH_CASE: ${{ inputs.hash_case }}
+          IN_PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          run=true hash_case=0 publish=false
+          case "$EVENT" in
+            schedule)
+              trigger=release
+              reuben_ref=$(gh release view --repo reuben-ssg/reuben --json tagName --jq .tagName)
+              baseline_ref=$(gh release list --repo reuben-ssg/reuben --exclude-drafts --exclude-pre-releases --limit 2 --json tagName --jq '.[1].tagName // ""')
+              sizes="10 50 1000 10000"
+              platforms="linux macos windows"
+              publish=true
+              if node scripts/publish.mjs --has-ref "$reuben_ref"; then
+                echo "$reuben_ref already has a dataset; nothing to do."
+                run=false
+              fi
+              ;;
+            workflow_dispatch)
+              trigger=manual
+              reuben_ref=$IN_REUBEN_REF baseline_ref=$IN_BASELINE_REF sizes=$IN_SIZES platforms=$IN_PLATFORMS
+              [ "$IN_HASH_CASE" = true ] && hash_case=1
+              if [ "$IN_PUBLISH" = true ]; then
+                if [ "$REF" = refs/heads/main ]; then publish=true; else echo "::warning::publish is ignored outside main"; fi
+              fi
+              ;;
+            *)
+              trigger=pull_request
+              reuben_ref=main baseline_ref="" sizes=50 platforms="linux macos windows"
+              ;;
+          esac
+          for s in $sizes; do [[ $s =~ ^[0-9]+$ ]] || { echo "::error::bad size: $s"; exit 1; }; done
+          matrix=$(for p in $platforms; do
+            case "$p" in
+              linux) echo '{"platform":"linux","os":"ubuntu-24.04"}' ;;
+              macos) echo '{"platform":"macos","os":"macos-15"}' ;;
+              windows) echo '{"platform":"windows","os":"windows-2025"}' ;;
+              *) echo "::error::unknown platform: $p" >&2; exit 1 ;;
+            esac
+          done | jq -sc '{include: .}')
+          {
+            echo "run=$run"
+            echo "matrix=$matrix"
+            echo "reuben_ref=$reuben_ref"
+            echo "baseline_ref=$baseline_ref"
+            echo "sizes=$sizes"
+            echo "hash_case=$hash_case"
+            echo "publish=$publish"
+            echo "trigger=$trigger"
+          } >> "$GITHUB_OUTPUT"
+          echo "run=$run reuben=$reuben_ref baseline=${baseline_ref:-none} sizes=$sizes publish=$publish matrix=$matrix"
+
+  bench:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: bash
+    env:
+      SIZES: ${{ needs.plan.outputs.sizes }}
+      REUBEN_REF: ${{ needs.plan.outputs.reuben_ref }}
+      BASELINE_REF: ${{ needs.plan.outputs.baseline_ref }}
+      HASH_CASE: ${{ needs.plan.outputs.hash_case }}
+    steps:
+      # Keep LF line endings on Windows, so the shell scripts run and Reuben embeds the same bytes as elsewhere.
+      - name: Keep line endings as committed
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,15 +180,8 @@ jobs:
 
       - name: Install hyperfine, Hugo, Zola, and mdBook
         run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/tools" "$HOME/.local/bin"
-          cd "$RUNNER_TEMP/tools"
-          curl -fsSL -O https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine_2.0.0_amd64.deb
-          sudo dpkg -i hyperfine_2.0.0_amd64.deb
-          curl -fsSL https://github.com/gohugoio/hugo/releases/download/v0.170.1/hugo_0.170.1_linux-amd64.tar.gz | tar -xz -C "$HOME/.local/bin" hugo
-          curl -fsSL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$HOME/.local/bin" zola
-          curl -fsSL https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$HOME/.local/bin" mdbook
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          scripts/install-tools.sh "$RUNNER_TEMP/bench-bin"
+          echo "$RUNNER_TEMP/bench-bin" >> "$GITHUB_PATH"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -109,7 +206,8 @@ jobs:
           bundle install
           echo "--- Gemfile.lock ---"
           cat Gemfile.lock
-          jekyll --version
+          # As scripts/tools.sh runs it: `ruby <its executable>`, since Windows has only jekyll.bat on PATH.
+          ruby "$(ruby -e 'print Gem.bin_path("jekyll", "jekyll")')" --version
         working-directory: tools/ruby
 
       - name: Generate the cases
@@ -117,17 +215,23 @@ jobs:
 
       - name: Run the benchmarks
         run: |
+          set -euo pipefail
+          exe=""
+          [ "$RUNNER_OS" = Windows ] && exe=.exe
           export QUIET=0
           export REQUIRE_TOOLS=1
-          export REUBEN="$GITHUB_WORKSPACE/reuben-src/target/release/reuben"
+          export REUBEN="$GITHUB_WORKSPACE/reuben-src/target/release/reuben$exe"
+          export REUBEN_COMMIT=$(git -C reuben-src rev-parse HEAD)
           if [ -n "$BASELINE_REF" ]; then
-            export BASELINE="$GITHUB_WORKSPACE/baseline-src/target/release/reuben"
+            export BASELINE="$GITHUB_WORKSPACE/baseline-src/target/release/reuben$exe"
+            export BASELINE_COMMIT=$(git -C baseline-src rev-parse HEAD)
           fi
           scripts/run.sh $SIZES
 
       - name: Summarize
         if: always()
         run: |
+          echo "## ${{ matrix.platform }}" >> "$GITHUB_STEP_SUMMARY"
           if [ -f results/latest/table.md ]; then
             cat results/latest/table.md >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -138,5 +242,50 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: bench-${{ github.run_id }}
+          name: bench-${{ matrix.platform }}-${{ github.run_id }}
           path: results/latest
+
+  publish:
+    needs: [plan, bench]
+    # Publish whichever platforms finished, even if another failed; publish.mjs leaves out unfinished ones.
+    if: >-
+      always() && needs.plan.outputs.publish == 'true' && needs.plan.outputs.run == 'true' &&
+      (needs.bench.result == 'success' || needs.bench.result == 'failure')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: bench-*-${{ github.run_id }}
+          path: ${{ runner.temp }}/bench
+
+      - name: Commit the dataset
+        env:
+          TRIGGER: ${{ needs.plan.outputs.trigger }}
+          REUBEN_REF: ${{ needs.plan.outputs.reuben_ref }}
+          BASELINE_REF: ${{ needs.plan.outputs.baseline_ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          dataset=$(node scripts/publish.mjs "$RUNNER_TEMP/bench" --date "$(date -u +%F)" --trigger "$TRIGGER" \
+            --run-url "$RUN_URL" --reuben-ref "$REUBEN_REF" --baseline-ref "$BASELINE_REF")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "Publish $dataset: Reuben $REUBEN_REF" -m "From $RUN_URL"
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && break
+            [ "$i" = 4 ] && exit 1
+            sleep $((i * 10))
+            git pull --rebase origin main
+          done
+          echo "Published [\`$dataset\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/main/$dataset)" >> "$GITHUB_STEP_SUMMARY"
