@@ -44,8 +44,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Published runs queue behind each other so their commits never race; pull requests get their own group.
-  group: bench-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  # Runs on main (scheduled and published ones) queue behind each other so their commits never race;
+  # every other branch and pull request gets its own group.
+  group: bench-${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
   cancel-in-progress: false
 
 jobs:
