@@ -23,6 +23,9 @@ on:
       platforms:
         description: Platforms, space-separated (linux, macos, windows)
         default: "linux macos windows"
+      scenarios:
+        description: Scenarios from scenarios/, space-separated, "all", or "none"
+        default: all
       hash_case:
         description: Also time Reuben with asset hashing on
         type: boolean
@@ -54,6 +57,7 @@ jobs:
       reuben_ref: ${{ steps.plan.outputs.reuben_ref }}
       baseline_ref: ${{ steps.plan.outputs.baseline_ref }}
       sizes: ${{ steps.plan.outputs.sizes }}
+      scenarios: ${{ steps.plan.outputs.scenarios }}
       hash_case: ${{ steps.plan.outputs.hash_case }}
       publish: ${{ steps.plan.outputs.publish }}
       trigger: ${{ steps.plan.outputs.trigger }}
@@ -70,11 +74,12 @@ jobs:
           IN_BASELINE_REF: ${{ inputs.baseline_ref }}
           IN_SIZES: ${{ inputs.sizes }}
           IN_PLATFORMS: ${{ inputs.platforms }}
+          IN_SCENARIOS: ${{ inputs.scenarios }}
           IN_HASH_CASE: ${{ inputs.hash_case }}
           IN_PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
-          run=true hash_case=0 publish=false
+          run=true hash_case=0 publish=false scenarios=all
           case "$EVENT" in
             schedule)
               trigger=release
@@ -91,6 +96,7 @@ jobs:
             workflow_dispatch)
               trigger=manual
               reuben_ref=$IN_REUBEN_REF baseline_ref=$IN_BASELINE_REF sizes=$IN_SIZES platforms=$IN_PLATFORMS
+              scenarios=${IN_SCENARIOS:-all}
               [ "$IN_HASH_CASE" = true ] && hash_case=1
               if [ "$IN_PUBLISH" = true ]; then
                 if [ "$REF" = refs/heads/main ]; then publish=true; else echo "::warning::publish is ignored outside main"; fi
@@ -102,6 +108,9 @@ jobs:
               ;;
           esac
           for s in $sizes; do [[ $s =~ ^[0-9]+$ ]] || { echo "::error::bad size: $s"; exit 1; }; done
+          for s in $scenarios; do
+            [ "$s" = all ] || [ "$s" = none ] || [ -f "scenarios/$s/cases.sh" ] || { echo "::error::unknown scenario: $s"; exit 1; }
+          done
           matrix=$(for p in $platforms; do
             case "$p" in
               linux) echo '{"platform":"linux","os":"ubuntu-24.04"}' ;;
@@ -116,11 +125,12 @@ jobs:
             echo "reuben_ref=$reuben_ref"
             echo "baseline_ref=$baseline_ref"
             echo "sizes=$sizes"
+            echo "scenarios=$scenarios"
             echo "hash_case=$hash_case"
             echo "publish=$publish"
             echo "trigger=$trigger"
           } >> "$GITHUB_OUTPUT"
-          echo "run=$run reuben=$reuben_ref baseline=${baseline_ref:-none} sizes=$sizes publish=$publish matrix=$matrix"
+          echo "run=$run reuben=$reuben_ref baseline=${baseline_ref:-none} sizes=$sizes scenarios=$scenarios publish=$publish matrix=$matrix"
 
   bench:
     needs: plan
@@ -135,6 +145,7 @@ jobs:
         shell: bash
     env:
       SIZES: ${{ needs.plan.outputs.sizes }}
+      SCENARIO_LIST: ${{ needs.plan.outputs.scenarios }}
       REUBEN_REF: ${{ needs.plan.outputs.reuben_ref }}
       BASELINE_REF: ${{ needs.plan.outputs.baseline_ref }}
       HASH_CASE: ${{ needs.plan.outputs.hash_case }}
@@ -209,6 +220,15 @@ jobs:
           # As scripts/tools.sh runs it: `ruby <its executable>`, since Windows has only jekyll.bat on PATH.
           ruby "$(ruby -e 'print Gem.bin_path("jekyll", "jekyll")')" --version
         working-directory: tools/ruby
+
+      # The scripts run every scenario when SCENARIOS is unset and none when it is empty.
+      - name: Choose the scenarios
+        run: |
+          case "$SCENARIO_LIST" in
+            all) ;;
+            none) echo "SCENARIOS=" >> "$GITHUB_ENV" ;;
+            *) echo "SCENARIOS=$SCENARIO_LIST" >> "$GITHUB_ENV" ;;
+          esac
 
       - name: Generate the cases
         run: scripts/setup.sh $SIZES

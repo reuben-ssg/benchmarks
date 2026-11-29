@@ -1,6 +1,8 @@
 // Turns the hyperfine JSON in a results folder into Markdown tables, plus output bytes per case.
 // Usage: node scripts/summarize.mjs <results-dir> [--csv]
 // --csv prints one row per case and size instead, for scripts/publish.mjs to add to results/history.csv.
+// <size>.json holds the bare cases and <scenario>-<size>.json each scenario's; the CSV's `scenario` column is
+// `bare` for the first.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -40,11 +42,17 @@ const outDir = (name, cmd) => {
 const q = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 const num = (x, digits) => (Number.isFinite(x) ? x.toFixed(digits) : '');
 
-const sizes = fs.readdirSync(dir).filter((f) => /^\d+\.json$/.test(f)).map((f) => parseInt(f)).sort((a, b) => a - b);
-if (csv) console.log('size,case,runs,median_ms,min_ms,mean_ms,stddev_ms,cpu_ms,peak_rss_mib,output_bytes');
-for (const n of sizes) {
-  const j = JSON.parse(fs.readFileSync(path.join(dir, `${n}.json`)));
-  if (!csv) console.log(`\n## ${n} pages\n\n| tool | median ms | min ms | user + sys ms | peak RSS MiB | output bytes |\n|---|---|---|---|---|---|`);
+// Each size's bare run first, then its scenarios by name.
+const runs = fs.readdirSync(dir)
+  .map((f) => f.match(/^(?:([a-z][a-z0-9_]*)-)?(\d+)\.json$/))
+  .filter(Boolean)
+  .map((m) => ({ file: m[0], scenario: m[1] ?? 'bare', n: parseInt(m[2]) }))
+  .sort((a, b) => a.n - b.n || (a.scenario === 'bare' ? -1 : b.scenario === 'bare' ? 1 : a.scenario.localeCompare(b.scenario)));
+if (csv) console.log('scenario,size,case,runs,median_ms,min_ms,mean_ms,stddev_ms,cpu_ms,peak_rss_mib,output_bytes');
+for (const { file, scenario, n } of runs) {
+  const j = JSON.parse(fs.readFileSync(path.join(dir, file)));
+  const heading = scenario === 'bare' ? `${n} pages` : `${scenario}, ${n} pages`;
+  if (!csv) console.log(`\n## ${heading}\n\n| tool | median ms | min ms | user + sys ms | peak RSS MiB | output bytes |\n|---|---|---|---|---|---|`);
   for (const r of j.results) {
     const m = r.measurements;
     const wall = m.map((x) => x.time_wall_clock.value * 1000);
@@ -56,7 +64,7 @@ for (const n of sizes) {
     const out = r.name.startsWith('reuben baseline') ? null : outDir(r.name, r.command);
     const b = out ? bytes(out) : null;
     if (csv) {
-      console.log([n, q(r.name), m.length, num(median(wall), 2), num(Math.min(...wall), 2), num(mean(wall), 2), num(stddev(wall), 2), num(median(cpu), 1), num(peak, 1), b ?? ''].join(','));
+      console.log([scenario, n, q(r.name), m.length, num(median(wall), 2), num(Math.min(...wall), 2), num(mean(wall), 2), num(stddev(wall), 2), num(median(cpu), 1), num(peak, 1), b ?? ''].join(','));
     } else {
       console.log(`| ${r.name} | ${median(wall).toFixed(1)} | ${Math.min(...wall).toFixed(1)} | ${median(cpu).toFixed(0)} | ${num(peak, 0)} | ${b != null ? b.toLocaleString('en-US') : ''} |`);
     }

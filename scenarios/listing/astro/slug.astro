@@ -1,0 +1,22 @@
+---
+import { getCollection, render } from "astro:content";
+export async function getStaticPaths() {
+  const pages = await getCollection("pages");
+  // One list per folder, sorted once by weight, highest first.
+  const byCol = {};
+  for (const e of pages) {
+    if (e.id === "index") continue;
+    (byCol[e.id.split("/")[0]] ??= []).push(e);
+  }
+  for (const list of Object.values(byCol)) list.sort((a, b) => b.data.weight - a.data.weight);
+  return pages.map((entry) => {
+    const col = entry.id === "index" ? null : entry.id.split("/")[0];
+    // The five highest-weight pages, not counting this page.
+    const more = col && byCol[col].slice(0, 6).filter((p) => p.id !== entry.id).slice(0, 5);
+    return { params: { slug: entry.id === "index" ? undefined : entry.id }, props: { entry, col, more } };
+  });
+}
+const { entry, col, more } = Astro.props;
+const { Content } = await render(entry);
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{entry.data.title}</title></head><body><h1>{entry.data.title}</h1><Content />{col && <aside><h2>More in {col}</h2><ul>{more.map((p) => <li><a href={`/${p.id}/`}>{p.data.title}</a> {p.data.description}</li>)}</ul></aside>}</body></html>

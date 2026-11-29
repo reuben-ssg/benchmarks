@@ -1,6 +1,6 @@
 #!/bin/bash
 # Generates the page sets and builds one project per tool and case under cases/.
-# Usage: scripts/setup.sh [sizes...]   (default: 10 50 1000 10000)
+# Usage: [SCENARIOS="listing ..."] scripts/setup.sh [sizes...]   (default: 10 50 1000 10000, every scenario)
 set -euo pipefail
 B=$(cd "$(dirname "$0")/.." && pwd)
 cd "$B"
@@ -176,5 +176,9 @@ for N in $SIZES; do
   if have_starlight; then starlight_case "starlight-bare-$N" "$N"; else skip_note starlight "tools/node install"; fi
   if have_jekyll; then jekyll_case "jekyll-bare-$N" "$N"; else skip_note jekyll "jekyll"; fi
   if have_mdbook; then mdbook_case "mdbook-bare-$N" "$N"; else skip_note mdbook "mdbook"; fi
+  for s in $SCENARIOS; do
+    . "scenarios/$s/cases.sh"
+    "${s}_setup" "$N"
+  done
 done
 echo "cases ready: $(ls cases | wc -l | tr -d ' ')"

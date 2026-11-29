@@ -3,7 +3,15 @@
 How long [Reuben](https://github.com/reuben-ssg/reuben) takes to build the same Markdown site as other static site generators, how much memory it uses, and how heavy the pages it writes are.
 
 Every tool builds the same generated pages with a bare layout: a title, the page content, and nothing else.
-Each page has headings, lists, links, a footnote, a table and one Rust code block.
+[Scenarios](scenarios/README.md) then build the same pages with one more job each, such as listing a collection on every page.
+
+## The pages
+
+`scripts/gen.mjs` writes the pages, and they vary the way a real site's pages do: from about 1.8 KB to 6.6 KB of Markdown, with a median of 2.9 KB.
+Each has two to six sections with paragraphs, nested and numbered lists, block quotes, subsections, links to other pages, one to three footnotes, a table, and on four pages out of five, code blocks in Rust, TOML, JavaScript or Bash.
+The variety comes from a random generator with a fixed seed, so every run writes byte-identical pages, and growing the page count adds pages without changing the existing ones.
+Every dataset's `versions.txt` names the generator by its hash (`corpus: gen.mjs <hash>`), so a change to the pages shows in the history instead of quietly moving the numbers.
+The pages are generated rather than committed, because writing 10,000 of them takes about a second, while committing them would add tens of megabytes to the repository with every change.
 
 ## What gets measured
 
@@ -71,6 +79,7 @@ If `results/history.csv` has no dataset for that release yet, it times the relea
 - `results/history.csv` gets one row per dataset, platform, size and case, so the whole series loads into a spreadsheet or a notebook in one go.
 
 A second dataset on the same date goes in `results/<date>-2/`, and so on.
+A dataset whose `versions.txt` has no `corpus:` line was built from the earlier, uniform pages (about 1 KB each, one Rust block apiece), so compare it with later datasets only by ratios within the dataset.
 A platform whose job fails is left out of the dataset, and the others are still published.
 hyperfine doesn't measure memory on Windows, so the Windows rows have no peak memory.
 

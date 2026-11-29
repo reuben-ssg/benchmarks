@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ page.title }}</title></head><body><h1>{{ page.title }}</h1>
+{{ page.content | safe }}
+{#- The five highest-weight pages of this section, not counting this page. The section sorts by weight, lowest
+    first, so they come from the last six, reversed. Zola's templates have no filter by field, so a counter stops
+    the list at five. -#}
+{%- set section = get_section(path=page.ancestors | last) -%}
+{%- set n = 0 -%}
+<aside><h2>More in {{ page.components | first }}</h2><ul>{% for p in section.pages[-6:] | reverse %}{% if p.path != page.path and n < 5 %}<li><a href="{{ p.path }}">{{ p.title }}</a> {{ p.description }}</li>{% set_global n = n + 1 %}{% endif %}{% endfor %}</ul></aside></body></html>
