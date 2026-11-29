@@ -57,7 +57,6 @@ EOF
     cp "$LISTING_DIR/eleventy/layout.njk" "$d/content/_includes/layout.njk"
     cp "$LISTING_DIR/eleventy/eleventy.config.mjs" "$d/eleventy.config.mjs"
     for c in $LISTING_COLS; do
-      printf '{ "col": "%s" }\n' "$c" > "$d/content/$c/$c.json"
       printf -- '---\ntitle: All %s\n---\n<ul>{%% for p in collections.%s | ascending %%}<li><a href="{{ p.url }}">{{ p.data.title }}</a> {{ p.data.description }}</li>{%% endfor %%}</ul>\n' "$c" "$c" > "$d/content/$c/index.njk"
     done
   fi
@@ -98,4 +97,29 @@ listing_cmds() {
     -n "astro" "node $ASTRO build --root $c/listing-astro-$N"
   tool_case have_jekyll jekyll "listing-jekyll-$N" _site \
     -n "jekyll" "ruby $JEKYLL build --quiet --disable-disk-cache --source $c/listing-jekyll-$N --destination $c/listing-jekyll-$N/_site"
+}
+
+# Checks every tool's output after the timed runs, so a tool that builds without error but renders the wrong
+# lists fails the run instead of being timed: the guides index must list every guide, and the first guide's
+# sidebar must link to the five highest-weight guides, highest first. Prints what's wrong and returns 1.
+listing_verify() {
+  local N=$1 c=$B/cases ok=0 t name out guides want got
+  guides=$(ls "sets/$N/content/guides" | sort -r | sed 's/\.md$//')
+  want=$(printf '%s\n' "$guides" | grep -v '^p00000$' | head -n 5 | tr '\n' ' ')
+  for t in reuben:dist hugo:public zola:public eleventy:_site astro:dist jekyll:_site; do
+    name=${t%%:*}
+    out=$c/listing-$name-$N/${t#*:}
+    [ -d "$out" ] || continue
+    got=$(grep -o '<li><a' "$out/guides/index.html" 2> /dev/null | wc -l | tr -d ' ')
+    if [ "$got" != "$(printf '%s\n' "$guides" | wc -l | tr -d ' ')" ]; then
+      echo "listing: $name's guides index lists $got pages" >&2
+      ok=1
+    fi
+    got=$(grep -o '<aside>.*</aside>' "$out/guides/p00000/index.html" 2> /dev/null | grep -oE 'href="/guides/p[0-9]+/"' | sed 's|href="/guides/||; s|/"||' | tr '\n' ' ')
+    if [ "$got" != "$want" ]; then
+      echo "listing: $name's sidebar on guides/p00000 is [$got], expected [$want]" >&2
+      ok=1
+    fi
+  done
+  return $ok
 }

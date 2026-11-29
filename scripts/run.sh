@@ -145,6 +145,10 @@ for N in ${*:-10 50 1000 10000}; do
     for ((i = 2; i < ${#cmds[@]}; i += 3)); do
       eval "${cmds[$i]}" > /dev/null 2>&1 || true
     done
+    # A scenario can check its output, so a tool that builds the wrong page fails the run instead of being timed.
+    if declare -F "${s}_verify" > /dev/null; then
+      "${s}_verify" "$N" || { echo "error: the $s scenario's output is wrong at $N pages (see above)" >&2; exit 1; }
+    fi
   done
 done
 
