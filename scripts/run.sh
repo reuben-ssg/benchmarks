@@ -6,9 +6,10 @@
 # Eleventy, Astro, Starlight, Jekyll and mdBook are optional: a missing one is skipped with a message.
 # REQUIRE_TOOLS=1 (CI) turns a missing one into an error, listing every missing tool at once.
 #
-# Usage: REUBEN=/path/to/reuben [BASELINE=/path/to/older/reuben] [HASH_CASE=1] [QUIET=0] scripts/run.sh [sizes...]
+# Usage: REUBEN=/path/to/reuben [BASELINE=/path/to/older/reuben] [HASH_CASE=1] [QUIET=0] [SCENARIOS=...] scripts/run.sh [sizes...]
+# Each scenario in SCENARIOS (default: every one in scenarios/) gets its own hyperfine run per size, after the bare cases.
 # REUBEN_COMMIT and BASELINE_COMMIT, if set, are written to versions.txt.
-# Results: results/latest/<size>.{json,txt}, conditions-<size>.txt, table.md and rows.csv.
+# Results: results/latest/<size>.{json,txt}, <scenario>-<size>.{json,txt}, conditions-<size>.txt, table.md and rows.csv.
 set -euo pipefail
 B=$(cd "$(dirname "$0")/.." && pwd)
 cd "$B"
@@ -63,6 +64,9 @@ quiet() {
     echo "machine: $(awk -F': ' '/^model name/ {print $2; exit}' /proc/cpuinfo), $(nproc) cores, $(awk '/^MemTotal/ {printf "%d", $2 / 1048576 + 0.5}' /proc/meminfo) GiB, $(. /etc/os-release && echo "$PRETTY_NAME")"
   fi
   echo "arch: $(uname -m)"
+  # The generated pages are a function of scripts/gen.mjs alone, so its hash names the corpus.
+  echo "corpus: gen.mjs $(node -e 'process.stdout.write(require("crypto").createHash("sha256").update(require("fs").readFileSync(process.argv[1])).digest("hex").slice(0, 12))' scripts/gen.mjs)"
+  echo "scenarios: ${SCENARIOS:-none}"
   # The runner image changes under a fixed label, so record which one ran.
   [ "${GITHUB_ACTIONS:-}" = true ] && echo "runner: github-actions, ${RUNNER_OS:-} ${RUNNER_ARCH:-}, image ${ImageOS:-unknown} ${ImageVersion:-unknown}"
   echo "reuben: $("$REUBEN" --version)"
@@ -128,6 +132,23 @@ for N in ${*:-10 50 1000 10000}; do
   # Each timed run deletes every case's output first, so build each case once more for the byte counts.
   for ((i = 2; i < ${#cmds[@]}; i += 3)); do
     eval "${cmds[$i]}" > /dev/null 2>&1 || true
+  done
+  # Each scenario is its own interleaved run, so its cases are timed against each other on the same footing.
+  for s in $SCENARIOS; do
+    . "scenarios/$s/cases.sh"
+    cmds=()
+    prep=""
+    "${s}_cmds" "$N"
+    hyperfine -N --warmup 2 --runs "$runs" --export-json "$OUT/$s-$N.json" \
+      --prepare "$prep" \
+      "${cmds[@]}" > "$OUT/$s-$N.txt" 2>&1
+    for ((i = 2; i < ${#cmds[@]}; i += 3)); do
+      eval "${cmds[$i]}" > /dev/null 2>&1 || true
+    done
+    # A scenario can check its output, so a tool that builds the wrong page fails the run instead of being timed.
+    if declare -F "${s}_verify" > /dev/null; then
+      "${s}_verify" "$N" || { echo "error: the $s scenario's output is wrong at $N pages (see above)" >&2; exit 1; }
+    fi
   done
 done
 

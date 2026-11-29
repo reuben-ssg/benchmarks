@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ .Title }}</title></head><body><h1>{{ .Title }}</h1>
+{{ .Content }}
+{{- /* The five highest-weight pages of this section, not counting this page. */ -}}
+{{- $more := first 5 (where (first 6 .CurrentSection.RegularPages.ByWeight.Reverse) "RelPermalink" "ne" .RelPermalink) -}}
+<aside><h2>More in {{ .Section }}</h2><ul>{{ range $more }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ .Description }}</li>{{ end }}</ul></aside></body></html>

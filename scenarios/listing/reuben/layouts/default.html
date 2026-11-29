@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ page.title }}</title></head><body><h1>{{ page.title }}</h1>
+{{ content }}
+{%
+// The sidebar: the five highest-weight pages of this page's collection, not counting this page.
+// reuben.toml sorts every collection by -weight, so they are the first six, less this page if it is one of them.
+let aside = "";
+if page.collection != () && page.weight != () {
+    let pages = collections[page.collection];
+    let items = "";
+    let n = 0;
+    let k = 0;
+    while n < 5 && k < 6 && k < pages.len() {
+        let p = pages[k];
+        k += 1;
+        if p.path != page.path && p.weight != () {
+            items += `<li><a href="${p.url}">${escape(p.title)}</a> ${escape(p.description)}</li>`;
+            n += 1;
+        }
+    }
+    aside = `<aside><h2>More in ${page.collection}</h2><ul>${items}</ul></aside>`;
+}
+%}
+{{ raw(aside) }}</body></html>

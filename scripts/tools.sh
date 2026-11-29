@@ -28,3 +28,9 @@ have_starlight() { have_astro && [ -d "$NODE_TOOLS/@astrojs/starlight" ]; }
 have_jekyll() { [ -n "$JEKYLL" ]; }
 have_mdbook() { command -v mdbook > /dev/null 2>&1; }
 skip_note() { echo "skipping $1: $2 not found"; }
+
+# Scenarios (scenarios/<name>/cases.sh) build feature workloads on the same pages. SCENARIOS picks them:
+# unset runs every scenario, an empty value runs none.
+if [ -z "${SCENARIOS+x}" ]; then
+  SCENARIOS=$(cd "$B/scenarios" && for s in */cases.sh; do printf '%s ' "${s%/cases.sh}"; done)
+fi

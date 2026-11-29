@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+export async function getStaticPaths() {
+  const pages = await getCollection("pages");
+  const byCol = {};
+  for (const e of pages) {
+    if (e.id === "index") continue;
+    (byCol[e.id.split("/")[0]] ??= []).push(e);
+  }
+  return Object.entries(byCol).map(([col, list]) => ({
+    params: { col },
+    props: { col, list: list.sort((a, b) => a.data.weight - b.data.weight) },
+  }));
+}
+const { col, list } = Astro.props;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>All {col}</title></head><body><h1>All {col}</h1><ul>{list.map((p) => <li><a href={`/${p.id}/`}>{p.data.title}</a> {p.data.description}</li>)}</ul></body></html>

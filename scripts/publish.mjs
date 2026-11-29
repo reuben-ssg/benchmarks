@@ -16,7 +16,7 @@ const RESULTS = path.join(ROOT, 'results');
 const HISTORY = path.join(RESULTS, 'history.csv');
 const COLUMNS = [
   'dataset', 'date', 'trigger', 'platform', 'machine', 'runner', 'reuben_ref', 'reuben', 'reuben_commit',
-  'baseline_ref', 'baseline', 'size', 'case', 'runs', 'median_ms', 'min_ms', 'mean_ms', 'stddev_ms', 'cpu_ms',
+  'baseline_ref', 'baseline', 'scenario', 'size', 'case', 'runs', 'median_ms', 'min_ms', 'mean_ms', 'stddev_ms', 'cpu_ms',
   'peak_rss_mib', 'output_bytes',
 ];
 
@@ -101,9 +101,11 @@ for (const p of platforms) {
       baseline_ref: opt('baseline-ref'), baseline: v.baseline ?? '', ...r,
     });
   }
-  // The largest size's table, for the README.
-  const table = fs.readFileSync(path.join(dest, 'table.md'), 'utf8').trim().split(/\n(?=## )/);
-  summaries.push({ name: p.name, v, largest: table[table.length - 1] });
+  // Every table at the largest size (the bare cases and each scenario), for the README.
+  const tables = fs.readFileSync(path.join(dest, 'table.md'), 'utf8').trim().split(/\n(?=## )/);
+  const size = (t) => parseInt(t.match(/(\d+) pages/)?.[1] ?? '0');
+  const max = Math.max(...tables.map(size));
+  summaries.push({ name: p.name, v, largest: tables.filter((t) => size(t) === max) });
 }
 
 const v0 = summaries[0].v;
@@ -126,10 +128,15 @@ const readme = [
   '| --- | --- | --- |',
   ...summaries.map((s) => `| [${s.name}](${s.name}/table.md) | ${s.v.machine ?? ''} | ${s.v.runner ?? ''} |`),
   '',
-  ...summaries.flatMap((s) => [s.largest.replace(/^## /, `## ${s.name}, `), '']),
+  ...summaries.flatMap((s) => s.largest.flatMap((t) => [t.replace(/^## /, `## ${s.name}, `), ''])),
 ].join('\n');
 fs.writeFileSync(path.join(out, 'README.md'), readme);
 
+// Rows written before a column existed get it filled in: `scenario` is `bare` for them, anything else empty.
+if (fs.existsSync(HISTORY) && fs.readFileSync(HISTORY, 'utf8').split(/\r?\n/, 1)[0] !== COLUMNS.join(',')) {
+  const old = readCsv(HISTORY).map((r) => ({ scenario: 'bare', ...r }));
+  fs.writeFileSync(HISTORY, COLUMNS.join(',') + '\n' + old.map((r) => COLUMNS.map((c) => q(r[c])).join(',') + '\n').join(''));
+}
 const fresh = !fs.existsSync(HISTORY);
 const lines = rows.map((r) => COLUMNS.map((c) => q(r[c])).join(','));
 fs.appendFileSync(HISTORY, (fresh ? COLUMNS.join(',') + '\n' : '') + lines.join('\n') + '\n');

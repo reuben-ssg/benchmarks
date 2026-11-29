@@ -1,0 +1,2 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ title }}</title></head><body><h1>{{ title }}</h1>
+{{ content | safe }}{% set col = page.inputPath | colOf %}{% if col and weight is defined %}<aside><h2>More in {{ col }}</h2><ul>{% for p in collections[col] | moreIn(page.url) %}<li><a href="{{ p.url }}">{{ p.data.title }}</a> {{ p.data.description }}</li>{% endfor %}</ul></aside>{% endif %}</body></html>
