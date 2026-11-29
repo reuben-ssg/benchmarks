@@ -1,0 +1,2 @@
+# The scripts run in bash on every platform, including Git Bash on Windows, so keep LF line endings.
+* text=auto eol=lf
