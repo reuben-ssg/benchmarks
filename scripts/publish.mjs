@@ -8,23 +8,29 @@
 //     A platform whose run didn't finish (no rows.csv) is left out. Prints the dataset folder.
 //   node scripts/publish.mjs --has-ref <ref>
 //     Exits 0 if results/history.csv already has a dataset for that Reuben ref, 1 if not.
+// Both take --results <dir>, the results folder to read and write, which defaults to this repository's results/.
+// The workflow points it at a checkout of the `results` branch, where published datasets live.
+//
+// Only the files a run writes are copied (.json, .txt, .md and .csv), so nothing else that ends up in an
+// artifact can reach the published branch.
 import fs from 'node:fs';
 import path from 'node:path';
-
-const ROOT = path.join(import.meta.dirname, '..');
-const RESULTS = path.join(ROOT, 'results');
-const HISTORY = path.join(RESULTS, 'history.csv');
-const COLUMNS = [
-  'dataset', 'date', 'trigger', 'platform', 'machine', 'runner', 'reuben_ref', 'reuben', 'reuben_commit',
-  'baseline_ref', 'baseline', 'scenario', 'size', 'case', 'runs', 'median_ms', 'min_ms', 'mean_ms', 'stddev_ms', 'cpu_ms',
-  'peak_rss_mib', 'output_bytes',
-];
 
 const args = process.argv.slice(2);
 const opt = (name) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] ?? '' : '';
 };
+
+const ROOT = path.join(import.meta.dirname, '..');
+const RESULTS = path.resolve(opt('results') || path.join(ROOT, 'results'));
+const HISTORY = path.join(RESULTS, 'history.csv');
+const PUBLISHED = /^(?:[a-z][a-z0-9_]*-)?\d+\.(?:json|txt)$|^conditions-\d+\.txt$|^(?:table\.md|rows\.csv|versions\.txt)$/;
+const COLUMNS = [
+  'dataset', 'date', 'trigger', 'platform', 'machine', 'runner', 'reuben_ref', 'reuben', 'reuben_commit',
+  'baseline_ref', 'baseline', 'scenario', 'size', 'case', 'runs', 'median_ms', 'min_ms', 'mean_ms', 'stddev_ms', 'cpu_ms',
+  'peak_rss_mib', 'output_bytes',
+];
 
 // A small CSV reader: quoted fields may hold commas and doubled quotes, never newlines.
 const parseLine = (line) => {
@@ -60,7 +66,7 @@ if (args[0] === '--has-ref') {
 const src = args[0];
 const date = opt('date');
 if (!src || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-  console.error('usage: publish.mjs <artifacts-dir> --date YYYY-MM-DD --trigger <t> --run-url <url> --reuben-ref <ref> [--baseline-ref <ref>]');
+  console.error('usage: publish.mjs <artifacts-dir> --date YYYY-MM-DD --trigger <t> --run-url <url> --reuben-ref <ref> [--baseline-ref <ref>] [--results <dir>]');
   process.exit(2);
 }
 
@@ -92,7 +98,10 @@ const summaries = [];
 for (const p of platforms) {
   const dest = path.join(out, p.name);
   fs.mkdirSync(dest, { recursive: true });
-  for (const f of fs.readdirSync(p.dir)) fs.copyFileSync(path.join(p.dir, f), path.join(dest, f));
+  for (const e of fs.readdirSync(p.dir, { withFileTypes: true })) {
+    if (e.isFile() && PUBLISHED.test(e.name)) fs.copyFileSync(path.join(p.dir, e.name), path.join(dest, e.name));
+    else console.error(`not publishing ${p.name}/${e.name}: not a file a run writes`);
+  }
   const v = versions(dest);
   for (const r of readCsv(path.join(dest, 'rows.csv'))) {
     rows.push({
@@ -140,4 +149,4 @@ if (fs.existsSync(HISTORY) && fs.readFileSync(HISTORY, 'utf8').split(/\r?\n/, 1)
 const fresh = !fs.existsSync(HISTORY);
 const lines = rows.map((r) => COLUMNS.map((c) => q(r[c])).join(','));
 fs.appendFileSync(HISTORY, (fresh ? COLUMNS.join(',') + '\n' : '') + lines.join('\n') + '\n');
-console.log(path.relative(ROOT, out));
+console.log(path.relative(path.dirname(RESULTS), out));

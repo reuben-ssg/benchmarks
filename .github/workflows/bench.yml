@@ -1,8 +1,9 @@
 name: bench
 
 # Three ways in:
-# - schedule: every 6 hours, checks for a new Reuben release. If results/history.csv has no dataset for it yet,
-#   it times that release against the one before it on Linux, macOS and Windows and publishes the results to main.
+# - schedule: every 6 hours, checks for a new Reuben release. If results/history.csv on the `results` branch has no
+#   dataset for it yet, it times that release against the one before it on Linux, macOS and Windows and publishes
+#   the results to the `results` branch.
 # - workflow_dispatch: any ref, any platforms; publishes only when `publish` is ticked and it runs from main.
 # - pull_request: a size-50 smoke test on all three platforms when the scripts or the workflow change.
 
@@ -89,7 +90,12 @@ jobs:
               sizes="10 50 1000 10000"
               platforms="linux macos windows"
               publish=true
-              if node scripts/publish.mjs --has-ref "$reuben_ref"; then
+              # Published datasets live on the results branch; a missing branch or file means none yet.
+              mkdir -p "$RUNNER_TEMP/published"
+              if git fetch --depth 1 origin results 2> /dev/null; then
+                git show FETCH_HEAD:results/history.csv > "$RUNNER_TEMP/published/history.csv" 2> /dev/null || true
+              fi
+              if node scripts/publish.mjs --has-ref "$reuben_ref" --results "$RUNNER_TEMP/published"; then
                 echo "$reuben_ref already has a dataset; nothing to do."
                 run=false
               fi
@@ -266,6 +272,9 @@ jobs:
           name: bench-${{ matrix.platform }}-${{ github.run_id }}
           path: results/latest
 
+  # Datasets go to the `results` branch, so main can require pull requests and signed commits with no exception
+  # for this workflow. The commit is made through GitHub's API, which signs it, so it passes a ruleset that
+  # requires signed commits on every branch.
   publish:
     needs: [plan, bench]
     # Publish whichever platforms finished, even if another failed; publish.mjs leaves out unfinished ones.
@@ -279,6 +288,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: results
+          path: published
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -295,18 +311,12 @@ jobs:
           REUBEN_REF: ${{ needs.plan.outputs.reuben_ref }}
           BASELINE_REF: ${{ needs.plan.outputs.baseline_ref }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          dataset=$(node scripts/publish.mjs "$RUNNER_TEMP/bench" --date "$(date -u +%F)" --trigger "$TRIGGER" \
-            --run-url "$RUN_URL" --reuben-ref "$REUBEN_REF" --baseline-ref "$BASELINE_REF")
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results
-          git commit -m "Publish $dataset: Reuben $REUBEN_REF" -m "From $RUN_URL"
-          for i in 1 2 3 4; do
-            git push origin HEAD:main && break
-            [ "$i" = 4 ] && exit 1
-            sleep $((i * 10))
-            git pull --rebase origin main
-          done
-          echo "Published [\`$dataset\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/main/$dataset)" >> "$GITHUB_STEP_SUMMARY"
+          dataset=$(node scripts/publish.mjs "$RUNNER_TEMP/bench" --results published/results --date "$(date -u +%F)" \
+            --trigger "$TRIGGER" --run-url "$RUN_URL" --reuben-ref "$REUBEN_REF" --baseline-ref "$BASELINE_REF")
+          node scripts/commit-results.mjs published results "Publish $dataset: Reuben $REUBEN_REF
+
+          From $RUN_URL"
+          echo "Published [\`$dataset\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/results/$dataset)" >> "$GITHUB_STEP_SUMMARY"

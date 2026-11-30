@@ -72,11 +72,16 @@ The `bench` workflow runs the benchmarks on GitHub-hosted runners: `ubuntu-24.04
 ### Published datasets
 
 Every 6 hours the workflow checks for a new Reuben release.
-If `results/history.csv` has no dataset for that release yet, it times the release against the one before it, at 10, 50, 1,000 and 10,000 pages on all three platforms, and commits the results to `main`:
+If the dataset history has nothing for that release yet, it times the release against the one before it, at 10, 50, 1,000 and 10,000 pages on all three platforms, and commits the results to the [`results` branch](https://github.com/reuben-ssg/benchmarks/tree/results):
 
 - `results/<date>/<platform>/` holds each platform's hyperfine output, `table.md`, `rows.csv`, `versions.txt` and `conditions-*.txt`.
-- `results/<date>/README.md` names the refs, the commits, each runner image, and the 10,000-page table for each platform.
-- `results/history.csv` gets one row per dataset, platform, size and case, so the whole series loads into a spreadsheet or a notebook in one go.
+- `results/<date>/README.md` names the refs, the commits, each runner image, and the largest size's tables for each platform.
+- [`results/history.csv`](https://github.com/reuben-ssg/benchmarks/blob/results/results/history.csv) gets one row per dataset, platform, scenario, size and case, so the whole series loads into a spreadsheet or a notebook in one go.
+
+Datasets live on their own branch for two reasons.
+`main` can require pull requests and signed commits with no exception for a bot, and its history doesn't grow by a few megabytes with every release.
+The workflow commits through GitHub's API (`scripts/commit-results.mjs`), which signs the commit, so the `results` branch can require signed commits too; the branch only moves forward.
+Only the files a run writes (`.json`, `.txt`, `.md` and `.csv`) are published, so nothing else that lands in an artifact reaches the branch.
 
 A second dataset on the same date goes in `results/<date>-2/`, and so on.
 A dataset whose `versions.txt` has no `corpus:` line was built from the earlier, uniform pages (about 1 KB each, one Rust block apiece), so compare it with later datasets only by ratios within the dataset.
@@ -119,7 +124,8 @@ The `profile-<run id>` artifact holds the full reports and a flame graph (`.svg`
 
 ## Results
 
-`results/history.csv` collects every dataset the `bench` workflow publishes; see "Published datasets" above.
+The [`results` branch](https://github.com/reuben-ssg/benchmarks/tree/results) holds every dataset the `bench` workflow publishes; see "Published datasets" above.
+The runs below were made by hand, before the workflow published anything.
 
 `results/2026-11-21/` is the Reuben lean branch, the work planned for 0.2.0, against Hugo and Zola.
 `results/2026-11-20/` is the first run made with these scripts: the lean spike against Hugo and Zola.
