@@ -1,0 +1,65 @@
+Benchmark 1: reuben baseline, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     10.2 ms  ±     2.2 ms       7.8 ms  …    14.8 ms
+  Memory        10.0 MiB ±     0.0 MiB      9.9 MiB …    10.0 MiB
+ 
+Benchmark 2: reuben, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time      8.3 ms  ±     0.6 ms       7.3 ms  …     9.4 ms           -18.1%
+  Memory         9.9 MiB ±     0.0 MiB      9.9 MiB …    10.0 MiB           -0.3%
+ 
+Benchmark 3: reuben, bare, footnote back-links off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time      9.0 ms  ±     1.9 ms       7.0 ms  …    14.9 ms           -10.9%
+  Memory         9.9 MiB ±     0.1 MiB      9.5 MiB …    10.0 MiB           -0.6%
+ 
+Benchmark 4: reuben, bare + checks (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time      8.1 ms  ±     1.1 ms       7.1 ms  …    11.0 ms           -20.7%
+  Memory        10.2 MiB ±     0.0 MiB     10.1 MiB …    10.2 MiB           +2.1%
+ 
+Benchmark 5: hugo, bare, highlighting on (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     81.2 ms  ±    12.4 ms      58.9 ms  …    96.5 ms          +700.1%  (8.0x slower)
+  Memory        48.2 MiB ±     0.6 MiB     47.2 MiB …    49.4 MiB         +383.4%  (4.8x more)
+ 
+Benchmark 6: hugo, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     68.5 ms  ±     9.3 ms      54.1 ms  …    88.0 ms          +574.5%  (6.7x slower)
+  Memory        46.4 MiB ±     0.5 MiB     45.7 MiB …    47.2 MiB         +365.4%  (4.7x more)
+ 
+Benchmark 7: zola, bare, highlighting on (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     52.3 ms  ±     9.7 ms      40.6 ms  …    75.7 ms          +414.9%  (5.1x slower)
+  Memory        59.5 MiB ±     0.2 MiB     59.2 MiB …    60.1 MiB         +497.0%  (6.0x more)
+ 
+Benchmark 8: zola, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     17.6 ms  ±     3.3 ms      14.0 ms  …    23.9 ms           +73.7%  (1.7x slower)
+  Memory        22.2 MiB ±     0.2 MiB     22.0 MiB …    22.6 MiB         +123.1%  (2.2x more)
+ 
+Benchmark 9: eleventy, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    307.0 ms  ±    36.9 ms     252.4 ms  …   382.6 ms         +2923.8%  (30.2x slower)
+  Memory       100.0 MiB ±     1.1 MiB     98.6 MiB …   102.4 MiB         +903.4%  (10.0x more)
+ 
+Benchmark 10: astro, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time   1358.2 ms  ±   249.8 ms    1064.4 ms  …  1875.3 ms        +13278.2%  (133.8x slower)
+  Memory       320.0 MiB ±     3.8 MiB    315.6 MiB …   330.6 MiB        +3109.3%  (32.1x more)
+ 
+Benchmark 11: starlight, defaults (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time   2344.4 ms  ±   368.3 ms    1912.0 ms  …  3210.0 ms        +22991.7%  (230.9x slower)
+  Memory       449.2 MiB ±     3.3 MiB    442.1 MiB …   455.0 MiB        +4405.9%  (45.1x more)
+ 
+Benchmark 12: jekyll, bare, highlighting off (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    405.6 ms  ±    82.3 ms     327.5 ms  …   661.6 ms         +3895.3%  (40.0x slower)
+  Memory        38.3 MiB ±     0.4 MiB     37.5 MiB …    38.9 MiB         +283.7%  (3.8x more)
+ 
+Benchmark 13: mdbook, bare (15 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     16.6 ms  ±     5.4 ms      11.1 ms  …    28.8 ms           +64.0%  (1.6x slower)
+  Memory         9.9 MiB ±     0.2 MiB      9.6 MiB …    10.4 MiB           -0.9%
+ 

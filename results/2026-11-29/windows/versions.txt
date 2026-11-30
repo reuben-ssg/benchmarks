@@ -1,0 +1,17 @@
+date: 2026-11-29T15:18Z
+machine: AMD EPYC 9V45 96-Core Processor, 4 cores, 16 GiB, Microsoft Windows Server 2025 Datacenter
+arch: x86_64
+runner: github-actions, Windows X64, image win25-vs2026 20261123.321.1
+reuben: reuben 0.5.0
+reuben_commit: a4f830b043732f3866e24add8e7bc067f9fbda00
+baseline: reuben 0.4.0
+baseline_commit: 8b9dce240fc46537e73b903969e5630814c07419
+hugo: hugo v0.170.1-c8b03de9564cf846a3986e879727d638bb96ab33 windows/amd64 BuildDate=2026-11-17T16:38:13Z VendorInfo=gohugoio
+zola: zola 0.23.6
+hyperfine: hyperfine 2.0.0
+node: v26.13.1
+eleventy: 3.1.8
+astro:   [42m[30m astro [39m[49m [32mv7.4.10[39m
+starlight: 0.42.10
+jekyll: jekyll 4.4.1
+mdbook: mdbook v0.5.4
